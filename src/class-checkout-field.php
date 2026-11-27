@@ -24,7 +24,7 @@ final class Checkout_Field {
 	public static function register(): void {
 		add_action( 'woocommerce_after_order_notes', array( self::class, 'render' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'validate' ), 10, 2 );
-		add_action( 'woocommerce_checkout_create_order', array( self::class, 'save' ), 10, 2 );
+		add_action( 'woocommerce_checkout_create_order', array( self::class, 'save' ) );
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( self::class, 'render_admin' ) );
 		add_action( 'woocommerce_email_after_order_table', array( self::class, 'render_email' ), 10, 3 );
 	}
@@ -80,9 +80,8 @@ final class Checkout_Field {
 	 * Stores the clean note on the order through the CRUD API (works with HPOS).
 	 *
 	 * @param \WC_Order $order Order being created.
-	 * @param array     $data  Posted checkout data.
 	 */
-	public static function save( $order, $data ): void {
+	public static function save( $order ): void {
 		// Nonce already verified in validate(), which runs before order creation.
 		$raw  = isset( $_POST[ self::FIELD_KEY ] ) ? wp_unslash( $_POST[ self::FIELD_KEY ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- See validate().
 		$note = Note_Sanitizer::clean( $raw );
